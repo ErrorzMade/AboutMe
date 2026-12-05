@@ -35,10 +35,15 @@ const blog = defineCollection({
   }),
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
-      description: z.string(),
+      /**
+       * A blank `title:` or `description:` line reads as null. Drafts may
+       * leave them blank, so a half-written post never blocks a deploy;
+       * the check at the bottom still requires both once draft is false.
+       */
+      title: z.preprocess((v) => v ?? '', z.string()),
+      description: z.preprocess((v) => v ?? '', z.string()),
       date: z.coerce.date(),
-      tags: z.array(z.string()).default([]),
+      tags: z.preprocess((v) => v ?? [], z.array(z.string())),
 
       cover: image().optional(),
       coverAlt: z.string().default(''),
@@ -55,6 +60,17 @@ const blog = defineCollection({
       ),
 
       draft: z.boolean().default(false),
+    }).superRefine((post, ctx) => {
+      if (post.draft) return;
+      for (const field of ['title', 'description'] as const) {
+        if (!post[field].trim()) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [field],
+            message: `A published post needs a ${field} (or set draft: true).`,
+          });
+        }
+      }
     }),
 });
 
