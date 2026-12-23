@@ -23,11 +23,19 @@ export const themes = {
     themeColor: '#111112',
     webfonts: false,
   },
+  christmas: {
+    label: 'Christmas',
+    themeColor: '#0B2219',
+    webfonts: true,
+  },
 } as const satisfies Record<string, Theme>;
 
 export type ThemeName = keyof typeof themes;
 
 export const themeNames = Object.keys(themes) as [ThemeName, ...ThemeName[]];
+
+/** Overrides the theme on every page, posts included. null turns it off. */
+export const seasonalTheme: ThemeName | null = 'christmas';
 
 /** Browser chrome colour for the untouched site. */
 export const defaultThemeColor = '#16111C';

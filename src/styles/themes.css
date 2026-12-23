@@ -2,7 +2,7 @@
  * Per-post themes.
  *
  * Everything here is scoped to [data-theme="..."], which Base.astro puts on
- * <html> when a post asks for it. A post without a theme is untouched.
+ * <html> when a post asks for it, or on every page if seasonalTheme is set.
  *
  * A theme is mostly a different set of values for the tokens in tokens.css.
  * The handful of rules that follow each block are the details a token cannot
@@ -84,4 +84,151 @@
 [data-theme="phasoverlay"] .eyebrow {
   color: var(--ink-faint);
   letter-spacing: 0.12em;
+}
+
+/* ------------------------------------------------------------------ *
+ * Christmas
+ *
+ * Green background, red title panels, gold links. No red text on the green,
+ * it's hard to read. The falling snow is in src/components/Snow.astro.
+ * ------------------------------------------------------------------ */
+[data-theme="christmas"] {
+  --bg:          #0B2219;
+  --bg-deep:     #071710;
+  --surface:     #12362A;
+  --surface-2:   #1A4536;
+
+  --line:        #28594A;
+  --line-soft:   #1B4032;
+  --line-strong: #3B7462;
+
+  --ink:         #FBF7EC;
+  --ink-dim:     #B4CABD;
+  --ink-faint:   #8FAB9C;
+
+  --accent:        #F4C95D;
+  --accent-bright: #FFE19A;
+  --accent-deep:   #D8404A;
+  --glow:          rgba(244, 201, 93, 0.32);
+  --glow-soft:     rgba(96, 180, 136, 0.13);
+
+  scrollbar-color: var(--line-strong) var(--bg-deep);
+}
+
+/* Fairy lights. On main, not the sticky header, so they scroll away. */
+[data-theme="christmas"] main::before,
+[data-theme="christmas"] main::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  background-position: top center;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+[data-theme="christmas"] main::before {
+  height: 44px;
+  background-image: url("../assets/christmas/lights-glow.svg");
+  animation: twinkle 2.6s ease-in-out infinite alternate;
+}
+[data-theme="christmas"] main::after {
+  height: 32px;
+  background-image: url("../assets/christmas/lights.svg");
+}
+@keyframes twinkle {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
+/* Red title panels and profile card. */
+html[data-theme="christmas"] .hero,
+html[data-theme="christmas"] .head {
+  --surface:       #9C1C28;
+  --surface-2:     #7C121D;
+  --line:          #BF4A54;
+  --ink-dim:       #F8DCD8;
+  --ink-faint:     #F0C4BF;
+  --accent-deep:   #F4C95D;
+}
+html[data-theme="christmas"] .head {
+  margin-top: 14px;
+  padding: 34px 28px 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+/* Snow on top of the cards. The end pieces are drawn for a 22px radius. */
+[data-theme="christmas"] :is(.card, .head) { position: relative; }
+[data-theme="christmas"] :is(.card, .head)::before {
+  content: "";
+  position: absolute;
+  inset-inline: -5px;
+  top: -14px;
+  height: 44px;
+  padding-inline: 43px;
+  background:
+    url("../assets/christmas/snowcap-left.svg") left top / 44px 44px no-repeat,
+    url("../assets/christmas/snowcap-right.svg") right top / 44px 44px no-repeat,
+    url("../assets/christmas/snowcap.svg") left top / 310px 28px round no-repeat content-box;
+  pointer-events: none;
+}
+
+/* Santa hat on the avatar. */
+[data-theme="christmas"] .hero::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 26px);
+  width: 98px;
+  height: 82px;
+  background: url("../assets/christmas/hat.svg") center / contain no-repeat;
+  transform: rotate(20deg);
+  pointer-events: none;
+}
+
+/* Solid background so the snow stays behind the text. */
+html[data-theme="christmas"] .prose {
+  padding: 30px 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+html[data-theme="christmas"] .prose > :first-child { margin-top: 0; }
+@media (max-width: 560px) {
+  html[data-theme="christmas"] .head { padding: 30px 20px 24px; }
+  html[data-theme="christmas"] .prose { padding: 22px 18px; }
+}
+
+/* Snowy hills above the footer. */
+html[data-theme="christmas"] main {
+  position: relative;
+  padding-bottom: 210px;
+}
+html[data-theme="christmas"] body > footer {
+  --ink-dim:       #35544A;
+  --accent:        #A81722;
+  --accent-bright: #7C121D;
+  position: relative;
+  border-top: 0;
+  background: #EEF5F8;
+}
+[data-theme="christmas"] body > footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  height: 170px;
+  background: url("../assets/christmas/drift.svg") bottom center / 960px 170px repeat-x;
+  pointer-events: none;
+}
+
+/* Candy cane dividers. */
+html[data-theme="christmas"] .prose hr {
+  height: 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: repeating-linear-gradient(-55deg, #D92B36 0 12px, #F7FBFD 12px 24px);
 }

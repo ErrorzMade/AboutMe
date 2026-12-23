@@ -1,0 +1,116 @@
+---
+/**
+ * Falling snow for the Christmas theme. One canvas sits behind the cards, one
+ * in front. With reduced motion on, it draws a single still frame.
+ */
+---
+<canvas class="snow back" data-snow="back" aria-hidden="true"></canvas>
+<canvas class="snow front" data-snow="front" aria-hidden="true"></canvas>
+
+<style>
+  .snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .back { z-index: -1; }
+  .front { z-index: 15; opacity: 0.55; }
+  @media print { .snow { display: none; } }
+</style>
+
+<script>
+  interface Flake {
+    x: number; y: number; r: number;
+    fall: number; sway: number; phase: number; alpha: number;
+  }
+
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+  const layers = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-snow]')]
+    .flatMap((canvas) => {
+      const ctx = canvas.getContext('2d');
+      return ctx ? [{ canvas, ctx, front: canvas.dataset.snow === 'front', flakes: [] as Flake[] }] : [];
+    });
+
+  let width = 0;
+  let height = 0;
+
+  function makeFlake(front: boolean): Flake {
+    const r = front ? rand(1.2, 2.6) : rand(1, 4.2);
+    return {
+      x: rand(0, width),
+      y: rand(0, height),
+      r,
+      fall: 14 + r * 11,
+      sway: rand(6, 20),
+      phase: rand(0, Math.PI * 2),
+      alpha: rand(0.45, 0.95),
+    };
+  }
+
+  function resize() {
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    for (const layer of layers) {
+      layer.canvas.width = Math.round(width * scale);
+      layer.canvas.height = Math.round(height * scale);
+      layer.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+      const area = width * height;
+      const count = Math.round(layer.front ? Math.min(area / 45000, 32) : Math.min(area / 9000, 190));
+      layer.flakes.length = Math.min(layer.flakes.length, count);
+      while (layer.flakes.length < count) layer.flakes.push(makeFlake(layer.front));
+    }
+  }
+
+  function draw(seconds: number) {
+    for (const { ctx, flakes } of layers) {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#fff';
+      for (const f of flakes) {
+        f.y += f.fall * seconds;
+        f.phase += seconds * 0.7;
+        if (f.y > height + 6) {
+          f.y = -6;
+          f.x = rand(0, width);
+        }
+        ctx.globalAlpha = f.alpha;
+        ctx.beginPath();
+        ctx.arc(f.x + Math.sin(f.phase) * f.sway, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  let frame = 0;
+  let last = 0;
+  function tick(now: number) {
+    // Capped so the snow doesn't jump when you come back to the tab.
+    draw(Math.min((now - last) / 1000, 0.05));
+    last = now;
+    frame = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    cancelAnimationFrame(frame);
+    if (still.matches) {
+      draw(0);
+    } else {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  resize();
+  start();
+  still.addEventListener('change', start);
+  window.addEventListener('resize', () => {
+    resize();
+    if (still.matches) draw(0);
+  });
+</script>
