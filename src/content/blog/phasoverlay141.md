@@ -73,6 +73,7 @@ Hi everyone, I hope you're all having a lovely December! I have pushed 1.4.1 for
 - On smaller laptop screens the left column is tighter, so all the evidence fits without scrolling.
 - The 0 evidence questions now show in one list instead of a small scrolling box.
 - If the ghost data can't load, it now says "no data" instead of "no matches".
+- Error messages, and the tips on the LOS and MID-CHASE tags, are easier to understand.
 
 ## Changed
 - Clicking another ghost's speed now plays it, even when it's the same speed as the one already playing. It used to stop the sound.
